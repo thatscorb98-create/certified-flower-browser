@@ -1,0 +1,72 @@
+name: Daily menu scrape
+
+# Scrapes the CERTIFIED Cleveland rec menu every morning, then commits the new
+# snapshot + data/changes.json. The phone app and the website read
+# data/strains.json from this repo (raw), so they pick up the new specials,
+# new strains and new products without a new build.
+
+on:
+  schedule:
+    - cron: "20 10 * * *" # 10:20 UTC = 6:20 AM ET (EDT) / 5:20 AM EST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-menu
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install scraper deps
+        run: pip install -r requirements.txt
+
+      - name: Scrape menu + specials
+        run: python3 scripts/scrape_menu.py
+
+      - name: Show what changed
+        run: |
+          python3 - <<'PY'
+          import json
+          changes = json.load(open("data/changes.json"))
+          meta = json.load(open("data/meta.json"))
+          print("products:", meta.get("product_count"), "by class:", meta.get("counts_by_class"))
+          print("added:", len(changes.get("added", [])), "removed:", len(changes.get("removed", [])))
+          print("deals added:", changes.get("deals_added"), "removed:", changes.get("deals_removed"))
+          PY
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "menu-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/strains.json data/strains.csv data/meta.json data/changes.json data/photo-cache.json
+          git add -A assets/photos 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Menu unchanged today - nothing to commit."
+            exit 0
+          fi
+          python3 - >> /tmp/msg.txt <<'PY'
+          import json
+          c = json.load(open("data/changes.json"))
+          m = json.load(open("data/meta.json"))
+          added = [a.get("name", "") for a in c.get("added", [])][:5]
+          line = f"Daily menu: {m.get('product_count')} products, {len(c.get('added', []))} new, {len(c.get('removed', []))} gone"
+          if added:
+              line += " (" + ", ".join(added) + ")"
+          print(line)
+          PY
+          git commit -m "$(cat /tmp/msg.txt)"
+          git push

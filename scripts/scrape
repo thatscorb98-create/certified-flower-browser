@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Refresh the menu snapshot. Rebuilds data/strains.json, data/strains.csv and
+# data/meta.json, and downloads any reference photos that are still missing.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+PY=${PYTHON:-python3}
+if [ ! -d .venv ]; then
+  $PY -m venv .venv
+  .venv/bin/pip install --quiet --upgrade pip
+  .venv/bin/pip install --quiet -r requirements.txt
+fi
+
+exec .venv/bin/python scripts/scrape_menu.py "$@"
