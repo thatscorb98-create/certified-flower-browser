@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0c">
+<title>CERTIFIED Cleveland — menu browser</title>
+<meta name="description" content="Every product on the CERTIFIED Cleveland adult-use menu: flower, vapes, edibles, prerolls and concentrates, with price, THC, deals and effect picks.">
+<link rel="preload" href="data/strains.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brandline">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="eyebrow">CERTIFIED Cleveland · Adult-use</span>
+      <button id="infoBtn" class="icon-btn" aria-label="About this menu">?</button>
+    </div>
+    <h1>Menu browser</h1>
+    <p class="snapshot" id="snapshot">Menu checked …</p>
+    <div class="taxnote" id="taxnote">Shelf prices. Ohio adds 10% excise + 8% sales tax at checkout.</div>
+
+    <div class="searchwrap">
+      <input id="search" type="search" inputmode="search" enterkeyhint="search"
+             placeholder="Search strain, product or brand" autocomplete="off" aria-label="Search strain, product or brand">
+      <button id="clearSearch" class="clear" aria-label="Clear search" hidden>×</button>
+    </div>
+
+    <div class="chips" id="classChips" role="group" aria-label="Product type"></div>
+
+    <div class="effwrap">
+      <div class="effhead">
+        <span class="deals-title">Shop by effect</span>
+        <button id="clearEffects" class="deal-clear" hidden>Clear effects ×</button>
+      </div>
+      <div class="chips" id="effectChips" role="group" aria-label="Effects"></div>
+    </div>
+
+    <div class="chips" id="typeChips" role="group" aria-label="Strain type"></div>
+    <div class="chips" id="quickChips" role="group" aria-label="Quick filters"></div>
+
+    <div class="controls">
+      <button id="filtersBtn" class="btn" aria-expanded="false" aria-controls="filtersPanel">
+        Filters <span id="filterCount" class="pill" hidden>0</span>
+      </button>
+      <label class="sortwrap">
+        <span class="sr">Sort</span>
+        <select id="sort">
+          <option value="match">Best for my effects</option>
+          <option value="pergram">Best $/g</option>
+          <option value="price">Price: low to high</option>
+          <option value="thc">Highest THC</option>
+          <option value="name">Name A–Z</option>
+          <option value="newest">Newest</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="filtersPanel" class="panel" hidden>
+      <div class="panel-row">
+        <label class="field">
+          <span>Brand</span>
+          <select id="brand"><option value="">All brands</option></select>
+        </label>
+        <label class="field">
+          <span>Weight</span>
+          <select id="weight">
+            <option value="">Any weight</option>
+            <option value="3.5">3.5 g</option>
+            <option value="14">14 g</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+      </div>
+      <div class="panel-row">
+        <label class="field">
+          <span>Shelf price from ($)</span>
+          <input id="minPrice" type="number" inputmode="numeric" min="0" step="5" placeholder="0">
+        </label>
+        <label class="field">
+          <span>to ($)</span>
+          <input id="maxPrice" type="number" inputmode="numeric" min="0" step="5" placeholder="200">
+        </label>
+      </div>
+      <div class="panel-actions">
+        <button id="resetFilters" class="btn ghost">Reset all</button>
+      </div>
+    </div>
+
+    <div id="dealsWrap" class="deals" hidden>
+      <div class="deals-head">
+        <span class="deals-title">Specials this week</span>
+        <button id="clearDeal" class="deal-clear" hidden>Clear deal ×</button>
+      </div>
+      <div id="deals" class="deal-row"></div>
+    </div>
+
+    <div class="countbar">
+      <span id="count">Loading menu…</span>
+      <span id="priceline" class="muted"></span>
+    </div>
+  </div>
+</header>
+
+<main id="grid" class="grid" aria-live="polite"></main>
+
+<div id="empty" class="empty" hidden>
+  <p class="empty-title">No products match those filters.</p>
+  <button class="btn" id="emptyReset">Reset filters</button>
+</div>
+
+<footer class="foot">
+  <p><strong>Prices are shelf prices.</strong> Ohio adds 10% adult-use excise plus 8% sales tax at checkout, so the register total is higher.</p>
+  <p class="muted" id="footmeta">Data from the CERTIFIED Cleveland storefront menu. Honest photo credits in the detail view.</p>
+</footer>
+
+<!-- detail sheet -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
